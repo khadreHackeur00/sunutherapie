@@ -34,6 +34,12 @@ export const apiLogout = async () => {
   return response.json();
 };
 
+export const apiSupprimerCompte = async (password) => {
+  const headers = await getHeaders();
+  const response = await fetch(`${API_URL}/compte`, { method: 'DELETE', headers, body: JSON.stringify({ password }) });
+  return response.json();
+};
+
 export const apiGetProfile = async () => {
   const headers = await getHeaders();
   const response = await fetch(`${API_URL}/profile`, { headers });

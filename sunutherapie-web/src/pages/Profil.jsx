@@ -108,6 +108,56 @@ export default function Profil() {
         <div className="card-h"><h2>Session</h2></div>
         <button className="btn btn-danger btn-sm" onClick={signOut}>Se déconnecter</button>
       </div>
+
+      {user?.role === 'etudiant' ? <SupprimerCompte onSupprime={signOut} /> : null}
     </>
+  );
+}
+
+// Suppression définitive du compte (exigée par Google Play et Apple).
+function SupprimerCompte({ onSupprime }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [mdp, setMdp] = useState('');
+  const [erreur, setErreur] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  const supprimer = async (e) => {
+    e.preventDefault();
+    if (!window.confirm('Supprimer définitivement votre compte ? Cette action est irréversible.')) return;
+    setErreur(null);
+    setEnvoi(true);
+    try {
+      await api.supprimerCompte(mdp);
+      api.clearToken();
+      onSupprime();
+    } catch (err) {
+      setErreur(err.message);
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <div className="card">
+      <div className="card-h"><h2>Supprimer mon compte</h2></div>
+      <p style={{ fontSize: 14, color: 'var(--muted)', marginTop: 0 }}>
+        Votre compte, vos rendez-vous, vos questionnaires et vos messages du forum seront effacés définitivement.
+      </p>
+      {!ouvert ? (
+        <button className="btn btn-outline btn-sm" onClick={() => setOuvert(true)}>Supprimer mon compte</button>
+      ) : (
+        <form onSubmit={supprimer}>
+          {erreur ? <div className="alert alert-error">{erreur}</div> : null}
+          <div className="field">
+            <label htmlFor="sc-mdp">Confirmez avec votre mot de passe</label>
+            <input id="sc-mdp" type="password" autoComplete="current-password" value={mdp}
+                   onChange={(e) => setMdp(e.target.value)} required />
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => { setOuvert(false); setMdp(''); setErreur(null); }}>Annuler</button>
+            <button className="btn btn-danger btn-sm" disabled={envoi || !mdp}>{envoi ? 'Suppression…' : 'Supprimer définitivement'}</button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

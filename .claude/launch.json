@@ -4,8 +4,36 @@
     {
       "name": "sunutherapie-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "sunutherapie-web", "--", "--port", "5178"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "sunutherapie-web",
+        "--",
+        "--port",
+        "5178"
+      ],
       "port": 5178
+    },
+    {
+      "name": "sunutherapie-api-local",
+      "runtimeExecutable": "php",
+      "runtimeArgs": [
+        "sunutherapie-api/artisan",
+        "serve",
+        "--port",
+        "8001"
+      ],
+      "port": 8001
+    },
+    {
+      "name": "sunutherapie-web-local",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "VITE_API_URL=http://127.0.0.1:8001/api npm run dev --prefix sunutherapie-web -- --port 5179"
+      ],
+      "port": 5179
     }
   ]
 }

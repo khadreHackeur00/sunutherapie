@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { API_URL } from '../../config/constants';
 import { colors, spacing, radius, shadows } from '../../config/theme';
 import { Card, Avatar, Badge, Button } from '../../components/ui';
+import { apiSupprimerCompte } from '../../services/api';
 
 export default function ProfileScreen() {
   const { userProfile, logout, token } = useAuth();
@@ -51,6 +52,34 @@ export default function ProfileScreen() {
       { text: 'Annuler', style: 'cancel' },
       { text: 'Déconnexion', style: 'destructive', onPress: logout },
     ]);
+  };
+
+  const [suppression, setSuppression] = useState(false);
+  const [mdp, setMdp] = useState('');
+  const [suppEnCours, setSuppEnCours] = useState(false);
+
+  const supprimerCompte = async () => {
+    setSuppEnCours(true);
+    try {
+      const res = await apiSupprimerCompte(mdp);
+      if (!res?.success) throw new Error(res?.message || 'Suppression impossible');
+      Alert.alert('Compte supprimé', 'Votre compte et vos données ont été supprimés.');
+      await logout();
+    } catch (e) {
+      Alert.alert('Erreur', e.message || 'Vérifiez votre connexion et réessayez.');
+      setSuppEnCours(false);
+    }
+  };
+
+  const confirmerSuppression = () => {
+    Alert.alert(
+      'Supprimer mon compte',
+      'Votre compte, vos rendez-vous, vos questionnaires et vos messages du forum seront effacés définitivement. Continuer ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: supprimerCompte },
+      ],
+    );
   };
 
   const InfoRow = ({ icon, label, value, last }) => (
@@ -158,6 +187,33 @@ export default function ProfileScreen() {
             <Text style={styles.logoutText}>Se déconnecter</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Suppression du compte (exigée par Google Play et Apple) */}
+        <View style={[styles.section, { marginBottom: spacing.xxl }]}>
+          {!suppression ? (
+            <TouchableOpacity onPress={() => setSuppression(true)} style={styles.suppLien} accessibilityRole="button">
+              <Text style={styles.suppLienTexte}>Supprimer mon compte</Text>
+            </TouchableOpacity>
+          ) : (
+            <Card>
+              <Text style={styles.sectionTitle}>Supprimer mon compte</Text>
+              <Text style={styles.suppTexte}>Cette action est définitive. Confirmez avec votre mot de passe.</Text>
+              <TextInput
+                style={styles.input}
+                value={mdp}
+                onChangeText={setMdp}
+                placeholder="Mot de passe"
+                placeholderTextColor={colors.textFaint}
+                secureTextEntry
+                autoCapitalize="none"
+              />
+              <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
+                <Button label="Supprimer définitivement" variant="danger" onPress={confirmerSuppression} disabled={!mdp} loading={suppEnCours} full />
+                <Button label="Annuler" variant="outline" onPress={() => { setSuppression(false); setMdp(''); }} full />
+              </View>
+            </Card>
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -211,4 +267,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerLight, borderRadius: radius.md, padding: 16,
   },
   logoutText: { color: colors.danger, fontSize: 15, fontWeight: '700' },
+  suppLien: { alignItems: 'center', padding: spacing.md },
+  suppLienTexte: { color: colors.textMuted, fontSize: 14, textDecorationLine: 'underline' },
+  suppTexte: { fontSize: 14, color: colors.textMuted, marginBottom: spacing.md, lineHeight: 20 },
 });

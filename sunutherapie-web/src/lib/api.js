@@ -75,6 +75,7 @@ export const logout = () => request('/logout', { method: 'POST' });
 // ─── Profil ───
 export const getProfile = () => request('/profile');
 export const updateProfile = (payload) => request('/profile', { method: 'PUT', body: payload });
+export const supprimerCompte = (password) => request('/compte', { method: 'DELETE', body: { password } });
 
 // ─── Psychothérapeutes ───
 export const getPsys = async () => list(await request('/psychotherapeutes'), 'psychologues');

@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/push-token', [PushTokenController::class, 'store']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::delete('/compte', [AuthController::class, 'supprimerCompte']);
     // ─── Tableau de bord partenaires (chiffres anonymes) ───
     Route::get('/statistiques', [StatistiquesController::class, 'index'])->middleware('check.role:admin');
 

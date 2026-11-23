@@ -230,6 +230,40 @@ class AuthController extends Controller
         ]);
     }
 
+    // ─── SUPPRIMER MON COMPTE (exigé par Google Play et Apple) ───
+    // Réservé aux étudiants : supprimer un psy effacerait les consultations
+    // de ses patients, cela passe par l'administration.
+    public function supprimerCompte(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->role !== 'etudiant') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pour supprimer un compte professionnel, contactez l\'administration : contact@sunutherapi.com',
+            ], 403);
+        }
+
+        $request->validate(['password' => 'required|string']);
+        if (!Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mot de passe incorrect.',
+            ], 422);
+        }
+
+        // Les profils, consultations, évaluations et messages du forum
+        // sont supprimés en cascade par la base de données.
+        $user->tokens()->delete();
+        $user->delete();
+        Log::info('Compte étudiant supprimé à sa demande', ['user_id' => $user->id]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Votre compte et vos données ont été supprimés.',
+        ]);
+    }
+
     // ─── PROFIL ───
     public function profile(Request $request)
     {
