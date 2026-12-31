@@ -23,7 +23,7 @@ Students book a session with a psychologist, talk by video call inside the app, 
 ```
 sunutherapie/        Mobile app (Android & iOS) — React Native, Expo
 sunutherapie-web/    Web app — React, Vite, React Router
-sunutherapie-api/    REST API and admin — Laravel (PHP), MySQL
+sunutherapie-api/    REST API and admin — Laravel (PHP)
 deploy-web.sh        Deployment script for the web app
 ```
 
@@ -31,7 +31,7 @@ deploy-web.sh        Deployment script for the web app
 |---|---|
 | Mobile | React Native 0.85, Expo SDK 56, react-native-agora, expo-notifications, react-native-pdf |
 | Web | React, Vite, agora-rtc-sdk-ng |
-| Back-end | Laravel, MySQL, Linux VPS (Nginx, HTTPS) |
+| Back-end | Laravel, Linux VPS (Nginx, HTTPS) |
 
 ## Run locally
 
